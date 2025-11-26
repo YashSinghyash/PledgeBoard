@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import WebcamCapture from "./WebcamCapture";
 
-export default function ActionItem({ action, onUpdate }) {
+export default function ActionItem({ action, onUpdate, onRemove, onMoveUp, onMoveDown, index, total }) {
   const [showCam, setShowCam] = useState(false);
 
   function handleFileUpload(e) {
@@ -9,7 +9,7 @@ export default function ActionItem({ action, onUpdate }) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      onUpdate({ photo: reader.result });
+      onUpdate({ photo: reader.result, checked: true });
     };
     reader.readAsDataURL(file);
   }
@@ -31,20 +31,25 @@ export default function ActionItem({ action, onUpdate }) {
         ) : (
           <div className="no-thumb">—</div>
         )}
+
         <button onClick={() => setShowCam(true)} className="btn">Capture</button>
+
         <label className="btn file-btn">
           Upload
           <input type="file" accept="image/*" onChange={handleFileUpload} style={{ display: "none" }} />
         </label>
+
+        <button className="btn" title="Move up" onClick={onMoveUp} disabled={index === 0}>↑</button>
+        <button className="btn" title="Move down" onClick={onMoveDown} disabled={index === total - 1}>↓</button>
+        <button className="btn" title="Remove action" onClick={onRemove}>🗑</button>
       </div>
 
       {showCam && (
         <WebcamCapture
           onClose={() => setShowCam(false)}
           onCapture={dataUrl => {
-            onUpdate({ photo: dataUrl });
+            onUpdate({ photo: dataUrl, checked: true });
             setShowCam(false);
-            onUpdate({ checked: true }); // mark checked when user captures
           }}
         />
       )}
